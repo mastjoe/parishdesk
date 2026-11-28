@@ -57,9 +57,23 @@ enum SacramentType: string
     public function certificateTitle(): ?string
     {
         return match ($this) {
+            self::Baptism => 'Certificate of Baptism',
+            self::FirstHolyCommunion => 'Certificate of First Holy Communion',
+            self::Confirmation => 'Certificate of Confirmation',
             self::Matrimony => 'Certificate of Marriage',
             default => null,
         };
+    }
+
+    /**
+     * Get the sacraments a baptismal certificate notes in its margin, as
+     * the baptismal register records them.
+     *
+     * @return list<self>
+     */
+    public static function baptismalNotations(): array
+    {
+        return [self::Confirmation, self::Matrimony, self::HolyOrders];
     }
 
     /**

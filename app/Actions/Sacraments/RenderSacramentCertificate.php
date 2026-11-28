@@ -7,6 +7,7 @@ use App\Enums\SacramentType;
 use App\Models\SacramentRecord;
 use App\Support\Pdf\Letterhead;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,25 +18,35 @@ use Symfony\Component\HttpFoundation\Response;
 class RenderSacramentCertificate
 {
     /**
-     * Render the certificate and stream it to the browser. Only the
-     * marriage certificate is issued so far.
+     * Render the certificate and stream it to the browser.
+     *
+     * @throws InvalidArgumentException When no certificate is issued for the sacrament
      */
     public function handle(SacramentRecord $record): Response
     {
-        if ($record->type !== SacramentType::Matrimony) {
+        $title = $record->type->certificateTitle();
+
+        if ($title === null) {
             throw new InvalidArgumentException("No certificate is issued for {$record->type->label()}.");
         }
 
-        $title = (string) $record->type->certificateTitle();
+        $record->load('sponsors');
 
-        $pdf = Pdf::loadView('pdf.sacraments.marriage-certificate', [
-            ...Letterhead::data(),
-            ...$this->couple($record),
-            'title' => $title,
-            'record' => $record->load(['sponsors', 'marriageApplication']),
-        ])->setPaper('a4');
+        $pdf = $record->type === SacramentType::Matrimony
+            ? Pdf::loadView('pdf.sacraments.marriage-certificate', [
+                ...Letterhead::data(),
+                ...$this->couple($record->load('marriageApplication')),
+                'title' => $title,
+                'record' => $record,
+            ])
+            : Pdf::loadView('pdf.sacraments.certificate', [
+                ...Letterhead::data(),
+                'title' => $title,
+                'record' => $record,
+                'notations' => $this->notations($record),
+            ]);
 
-        return $pdf->stream(Str::slug($title)."-{$record->id}.pdf");
+        return $pdf->setPaper('a4')->stream(Str::slug($title)."-{$record->id}.pdf");
     }
 
     /**
@@ -67,5 +78,25 @@ class RenderSacramentCertificate
                 'parish' => $application?->bride_parish,
             ],
         ];
+    }
+
+    /**
+     * Get the later sacraments a baptismal certificate notes in its margin,
+     * from the register entries of the same member. Only a baptism linked to
+     * a member has any.
+     *
+     * @return Collection<int, SacramentRecord>
+     */
+    private function notations(SacramentRecord $record): Collection
+    {
+        if ($record->type !== SacramentType::Baptism || $record->member_id === null) {
+            return collect();
+        }
+
+        return SacramentRecord::query()
+            ->where('member_id', $record->member_id)
+            ->whereIn('type', SacramentType::baptismalNotations())
+            ->orderBy('received_on')
+            ->get();
     }
 }

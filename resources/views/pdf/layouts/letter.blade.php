@@ -23,6 +23,7 @@
         .meta { width: 100%; font-size: 10pt; margin-bottom: 14px; }
         .meta .right { text-align: right; }
         h1 { font-size: 13pt; text-align: center; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 16px; }
+        h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 1px; margin: 14px 0 4px; }
         p { margin: 0 0 10px; text-align: justify; }
         table.details { width: 100%; border-collapse: collapse; margin: 6px 0 14px; }
         table.details th { width: 28%; text-align: left; font-weight: bold; vertical-align: top; padding: 4px 8px 4px 0; }
