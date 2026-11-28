@@ -45,11 +45,11 @@ test('a member sends only the details that changed', function () {
 
 test('a member can ask to update their emergency contact and where they live', function () {
     $this->actingAs($this->account)->post(route('portal.profile.changes.store'), profileForm($this->member, [
-        'city' => 'Enugu', 'emergency_contact_name' => 'Ada Okafor', 'emergency_contact_phone' => '08020000000',
+        'city' => 'Nsukka', 'emergency_contact_name' => 'Ada Okafor', 'emergency_contact_phone' => '08020000000',
     ]))->assertSessionHasNoErrors();
 
     expect(ProfileChangeRequest::query()->sole()->changes)->toBe([
-        'city' => 'Enugu', 'emergency_contact_name' => 'Ada Okafor', 'emergency_contact_phone' => '08020000000',
+        'city' => 'Nsukka', 'emergency_contact_name' => 'Ada Okafor', 'emergency_contact_phone' => '08020000000',
     ]);
 });
 
