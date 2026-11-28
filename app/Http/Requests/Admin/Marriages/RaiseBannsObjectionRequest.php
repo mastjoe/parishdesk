@@ -28,4 +28,18 @@ class RaiseBannsObjectionRequest extends FormRequest
             'details' => ['required', 'string', 'max:5000'],
         ];
     }
+
+    /**
+     * Get the objection as the RecordBannsObjection action takes it.
+     *
+     * @return array{raised_by: string, raised_on: string, details: string}
+     */
+    public function objection(): array
+    {
+        return [
+            'raised_by' => $this->validated('raised_by'),
+            'raised_on' => $this->validated('raised_on'),
+            'details' => $this->validated('details'),
+        ];
+    }
 }

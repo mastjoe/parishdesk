@@ -19,7 +19,7 @@ class BannsObjectionController extends Controller
      */
     public function store(RaiseBannsObjectionRequest $request, MarriageApplication $marriage, RecordBannsObjection $record): RedirectResponse
     {
-        $record->handle($marriage, $request->validated(), $request->user());
+        $record->handle($marriage, $request->objection(), $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Objection recorded. The marriage is on hold until it is resolved.')]);
 
