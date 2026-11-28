@@ -11,7 +11,6 @@ use App\Support\Permissions\Names;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -113,14 +112,7 @@ class RoleController extends Controller
     {
         Gate::authorize('duplicate', $role);
 
-        $name = $this->uniqueCopyName($role->name);
-
-        $copy = $saveRole->handle($request->user(), [
-            'name' => $name,
-            'description' => $role->description,
-            'color' => $role->color,
-            'permissions' => Names::of($role->permissions),
-        ]);
+        $copy = $saveRole->duplicate($request->user(), $role);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Role duplicated as ":name".', ['name' => $copy->name])]);
 
@@ -130,17 +122,15 @@ class RoleController extends Controller
     /**
      * Delete a role that no longer has users.
      */
-    public function destroy(Role $role): RedirectResponse
+    public function destroy(Role $role, SaveRole $saveRole): RedirectResponse
     {
         Gate::authorize('delete', $role);
 
-        if ($role->users()->exists()) {
+        if (! $saveRole->delete($role)) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('Remove this role from its users before deleting it.')]);
 
             return back();
         }
-
-        $role->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Role ":name" deleted.', ['name' => $role->name])]);
 
@@ -159,22 +149,5 @@ class RoleController extends Controller
             'colors' => Role::COLORS,
             'grantable' => request()->user()->effectivePermissionNames(),
         ];
-    }
-
-    /**
-     * Find a free "Copy of …" name for a duplicated role.
-     */
-    private function uniqueCopyName(string $name): string
-    {
-        $base = Str::limit("Copy of {$name}", 52, '');
-        $candidate = $base;
-        $counter = 2;
-
-        while (Role::query()->where('name', $candidate)->exists()) {
-            $candidate = "{$base} ({$counter})";
-            $counter++;
-        }
-
-        return $candidate;
     }
 }

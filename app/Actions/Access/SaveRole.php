@@ -5,10 +5,13 @@ namespace App\Actions\Access;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Permissions\GrantGuard;
+use App\Support\Permissions\Names;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
- * Creates or updates a role together with the permissions it holds.
+ * Creates, updates, copies or deletes a role together with the permissions
+ * it holds.
  */
 class SaveRole
 {
@@ -51,5 +54,52 @@ class SaveRole
 
             return $role;
         });
+    }
+
+    /**
+     * Create a copy of the role with the same permissions, under a free
+     * "Copy of …" name.
+     */
+    public function duplicate(User $actor, Role $role): Role
+    {
+        return $this->handle($actor, [
+            'name' => $this->uniqueCopyName($role->name),
+            'description' => $role->description,
+            'color' => $role->color,
+            'permissions' => Names::of($role->permissions),
+        ]);
+    }
+
+    /**
+     * Delete the role, unless it still has users.
+     *
+     * @return bool Whether the role was deleted
+     */
+    public function delete(Role $role): bool
+    {
+        if ($role->users()->exists()) {
+            return false;
+        }
+
+        $role->delete();
+
+        return true;
+    }
+
+    /**
+     * Find a free "Copy of …" name for a duplicated role.
+     */
+    private function uniqueCopyName(string $name): string
+    {
+        $base = Str::limit("Copy of {$name}", 52, '');
+        $candidate = $base;
+        $counter = 2;
+
+        while (Role::query()->where('name', $candidate)->exists()) {
+            $candidate = "{$base} ({$counter})";
+            $counter++;
+        }
+
+        return $candidate;
     }
 }

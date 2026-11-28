@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Settings;
 
+use App\Actions\Settings\UpdateAppearance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Settings\AppearanceRequest;
 use App\Models\ParishSetting;
@@ -34,22 +35,14 @@ class AppearanceController extends Controller
     /**
      * Update the theme and logo.
      */
-    public function update(AppearanceRequest $request): RedirectResponse
+    public function update(AppearanceRequest $request, UpdateAppearance $updateAppearance): RedirectResponse
     {
-        $settings = ParishSetting::current();
-
-        $settings->update([
-            'theme' => $request->string('theme')->value(),
-            'custom_color' => $request->filled('custom_color') ? strtolower($request->string('custom_color')->value()) : $settings->custom_color,
-        ]);
-
-        if ($request->hasFile('logo')) {
-            $settings->addMediaFromRequest('logo')->toMediaCollection('logo');
-        } elseif ($request->boolean('remove_logo')) {
-            $settings->clearMediaCollection('logo');
-        }
-
-        ParishSetting::flushCache();
+        $updateAppearance->handle(
+            $request->string('theme')->value(),
+            $request->filled('custom_color') ? $request->string('custom_color')->value() : null,
+            $request->file('logo'),
+            $request->boolean('remove_logo'),
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Appearance saved.')]);
 

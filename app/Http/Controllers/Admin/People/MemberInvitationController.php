@@ -4,10 +4,9 @@ namespace App\Http\Controllers\Admin\People;
 
 use App\Actions\Members\InviteMember;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\People\InviteMemberRequest;
 use App\Models\Member;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class MemberInvitationController extends Controller
@@ -15,13 +14,9 @@ class MemberInvitationController extends Controller
     /**
      * Give the member portal access, by invitation or by linking an existing account.
      */
-    public function store(Request $request, Member $member, InviteMember $inviteMember): RedirectResponse
+    public function store(InviteMemberRequest $request, Member $member, InviteMember $inviteMember): RedirectResponse
     {
-        Gate::authorize('invite', $member);
-
-        $validated = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
-
-        $invitation = $inviteMember->handle($request->user(), $member, $validated['email']);
+        $invitation = $inviteMember->handle($request->user(), $member, $request->validated('email'));
 
         Inertia::flash('toast', [
             'type' => 'success',

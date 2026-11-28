@@ -10,7 +10,8 @@ use App\Support\Permissions\GrantGuard;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Invites a new staff user with the roles and permissions they will receive.
+ * Invites a new staff user with the roles and permissions they will receive,
+ * sends the invitation again, or revokes it.
  */
 class InviteUser
 {
@@ -66,5 +67,21 @@ class InviteUser
         Notification::route('mail', $invitation->email)->notify(
             $invitation->isForMember() ? new MemberInvitation($invitation) : new StaffInvitation($invitation),
         );
+    }
+
+    /**
+     * Revoke the invitation so its link stops working. An accepted
+     * invitation is left as it is.
+     */
+    public function revoke(UserInvitation $invitation, User $actor): void
+    {
+        if ($invitation->accepted_at !== null) {
+            return;
+        }
+
+        $invitation->update(['revoked_at' => now()]);
+
+        activity('access')->performedOn($invitation)->causedBy($actor)->event('revoked')
+            ->log("Revoked the invitation for {$invitation->email}");
     }
 }

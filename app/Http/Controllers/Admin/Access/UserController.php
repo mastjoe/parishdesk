@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Access;
 
+use App\Actions\Access\ManageUserAccount;
 use App\Actions\Access\UpdateUserAccess;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
@@ -16,7 +17,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Activitylog\Models\Activity;
@@ -131,15 +131,9 @@ class UserController extends Controller
     /**
      * Update a user's name and email.
      */
-    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user, ManageUserAccount $account): RedirectResponse
     {
-        $user->fill($request->validated());
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
+        $account->updateDetails($user, $request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('User details updated.')]);
 
@@ -166,11 +160,11 @@ class UserController extends Controller
     /**
      * Activate or deactivate a user's account.
      */
-    public function toggleActive(User $user): RedirectResponse
+    public function toggleActive(User $user, ManageUserAccount $account): RedirectResponse
     {
         Gate::authorize('toggleActive', $user);
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $account->toggleActive($user);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -183,13 +177,11 @@ class UserController extends Controller
     /**
      * Email the user a password reset link.
      */
-    public function sendPasswordReset(User $user): RedirectResponse
+    public function sendPasswordReset(User $user, ManageUserAccount $account): RedirectResponse
     {
         Gate::authorize('update', $user);
 
-        Password::broker()->sendResetLink(['email' => $user->email]);
-
-        activity('access')->performedOn($user)->event('password_reset_sent')->log("Sent a password reset link to {$user->email}");
+        $account->sendPasswordReset($user);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password reset link sent to :email.', ['email' => $user->email])]);
 

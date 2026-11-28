@@ -8,7 +8,8 @@ use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Records the profile changes a member asks for from the portal.
+ * Records the profile changes a member asks for from the portal, or
+ * withdraws them.
  */
 class SubmitProfileChange
 {
@@ -45,5 +46,13 @@ class SubmitProfileChange
         ])->save();
 
         return $request;
+    }
+
+    /**
+     * Withdraw the member's pending change request, if they have one.
+     */
+    public function withdraw(Member $member): void
+    {
+        $member->changeRequests()->pending()->delete();
     }
 }

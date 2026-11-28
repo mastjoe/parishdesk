@@ -69,9 +69,9 @@ class ProfileController extends Controller
     /**
      * Withdraw a pending change request.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, SubmitProfileChange $submit): RedirectResponse
     {
-        $this->member($request)->changeRequests()->pending()->delete();
+        $submit->withdraw($this->member($request));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Your change request was withdrawn.')]);
 

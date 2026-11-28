@@ -45,16 +45,11 @@ class InvitationController extends Controller
     /**
      * Revoke a pending invitation.
      */
-    public function destroy(Request $request, UserInvitation $invitation): RedirectResponse
+    public function destroy(Request $request, UserInvitation $invitation, InviteUser $inviteUser): RedirectResponse
     {
         Gate::authorize('invite', User::class);
 
-        if ($invitation->accepted_at === null) {
-            $invitation->update(['revoked_at' => now()]);
-
-            activity('access')->performedOn($invitation)->causedBy($request->user())->event('revoked')
-                ->log("Revoked the invitation for {$invitation->email}");
-        }
+        $inviteUser->revoke($invitation, $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation revoked.')]);
 
