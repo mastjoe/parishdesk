@@ -66,6 +66,16 @@ enum SacramentType: string
     }
 
     /**
+     * Get the sacraments the parish issues a certificate for.
+     *
+     * @return list<self>
+     */
+    public static function withCertificates(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $type): bool => $type->certificateTitle() !== null));
+    }
+
+    /**
      * Get the sacraments a baptismal certificate notes in its margin, as
      * the baptismal register records them.
      *

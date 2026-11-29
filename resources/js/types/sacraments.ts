@@ -90,3 +90,48 @@ export type SacramentPerson = MemberSummary & {
     fatherName: string | null;
     motherName: string | null;
 };
+
+/** A register entry a certificate can be issued from. */
+export type CertificateEntry = {
+    id: number;
+    name: string;
+    type: string;
+    description: string;
+};
+
+export type CertificateRequestStatus =
+    | 'pending'
+    | 'ready'
+    | 'collected'
+    | 'declined'
+    | 'cancelled';
+
+/** What a member wrote down about a sacrament that is not in the register yet. */
+export type CertificateParticulars = {
+    name?: string;
+    received_around?: string;
+    father_name?: string;
+    mother_name?: string;
+};
+
+export type CertificateRequestRow = {
+    id: number;
+    requestNo: string;
+    status: CertificateRequestStatus;
+    statusLabel: string;
+    type: string;
+    certificate: string;
+    member: MemberSummary;
+    requester: string | null;
+    record: CertificateEntry | null;
+    particulars: CertificateParticulars | null;
+    purpose: string | null;
+    note: string | null;
+    declineReason: string | null;
+    handler: string | null;
+    createdAt: string | null;
+    readyAt: string | null;
+    collectedAt: string | null;
+    declinedAt: string | null;
+    cancelledAt: string | null;
+};

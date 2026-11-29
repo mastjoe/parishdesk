@@ -37,3 +37,12 @@ export const initiationSacraments = [
     'first_holy_communion',
     'confirmation',
 ];
+
+/** The badge tone for each certificate request status. */
+export const certificateRequestTone: Record<string, string> = {
+    pending: 'amber',
+    ready: 'blue',
+    collected: 'green',
+    declined: 'red',
+    cancelled: 'slate',
+};

@@ -44,13 +44,14 @@ class UserSeeder extends Seeder
             Permission::FamiliesView, Permission::FamiliesCreate, Permission::FamiliesUpdate, Permission::FamiliesDelete,
             Permission::CommunitiesView, Permission::CommunitiesManage, Permission::ClergyView, Permission::ClergyManage,
             Permission::SacramentsView, Permission::SacramentsCreate, Permission::SacramentsUpdate, Permission::SacramentsDelete,
+            Permission::SacramentsCertificateRequestsManage,
             Permission::MarriagesView, Permission::MarriagesCreate, Permission::MarriagesUpdate, Permission::MarriagesDelete,
         ]);
 
         $recordsClerk = $this->role('Records Clerk', 'purple', 'Keeps the member, family, sacramental and marriage registers up to date.', [
             Permission::MembersView, Permission::MembersCreate, Permission::MembersUpdate,
             Permission::FamiliesView, Permission::FamiliesCreate, Permission::FamiliesUpdate, Permission::CommunitiesView,
-            Permission::SacramentsView, Permission::SacramentsCreate, Permission::SacramentsUpdate,
+            Permission::SacramentsView, Permission::SacramentsCreate, Permission::SacramentsUpdate, Permission::SacramentsCertificateRequestsManage,
             Permission::MarriagesView, Permission::MarriagesCreate, Permission::MarriagesUpdate,
         ]);
 

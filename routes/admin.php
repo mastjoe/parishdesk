@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\People\MemberController;
 use App\Http\Controllers\Admin\People\MemberExportController;
 use App\Http\Controllers\Admin\People\MemberImportController;
 use App\Http\Controllers\Admin\People\MemberInvitationController;
+use App\Http\Controllers\Admin\Sacraments\CertificateRequestController;
 use App\Http\Controllers\Admin\Sacraments\SacramentCertificateController;
 use App\Http\Controllers\Admin\Sacraments\SacramentRecordController;
 use App\Http\Controllers\Admin\Settings\AppearanceController;
@@ -72,6 +73,14 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::resource('sacraments', SacramentRecordController::class);
         Route::get('sacraments/{sacrament}/certificate', [SacramentCertificateController::class, 'show'])->name('sacraments.certificate');
 
+        Route::get('certificate-requests', [CertificateRequestController::class, 'index'])->name('certificate-requests.index');
+        Route::prefix('certificate-requests/{certificateRequest}')->name('certificate-requests.')->group(function () {
+            Route::put('record', [CertificateRequestController::class, 'link'])->name('link');
+            Route::post('ready', [CertificateRequestController::class, 'ready'])->name('ready');
+            Route::post('collected', [CertificateRequestController::class, 'collected'])->name('collected');
+            Route::post('decline', [CertificateRequestController::class, 'decline'])->name('decline');
+        });
+
         Route::resource('marriages', MarriageApplicationController::class);
         Route::scopeBindings()->prefix('marriages/{marriage}')->name('marriages.')->group(function () {
             Route::put('checks', [MarriageStageController::class, 'checks'])->name('checks.update');
@@ -92,6 +101,7 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::get('lookup/members', [LookupController::class, 'members'])->name('lookup.members');
         Route::get('lookup/members/{member}/parents', [LookupController::class, 'parents'])->name('lookup.parents');
         Route::get('lookup/families', [LookupController::class, 'families'])->name('lookup.families');
+        Route::get('lookup/sacraments', [LookupController::class, 'sacraments'])->name('lookup.sacraments');
 
         Route::resource('roles', RoleController::class)->except('show');
         Route::post('roles/{role}/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate');

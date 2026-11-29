@@ -2,6 +2,7 @@
 
 use App\Enums\BannsLetter;
 use App\Models\BannsObjection;
+use App\Models\CertificateRequest;
 use App\Models\ClergyAssignment;
 use App\Models\Community;
 use App\Models\Family;
@@ -39,6 +40,7 @@ test('every admin route requires its own permission', function () {
         'marriage' => $marriage = MarriageApplication::factory()->withBanns(1)->create(),
         'objection' => BannsObjection::factory()->for($marriage, 'application')->create()->id,
         'letter' => BannsLetter::Confirmation->value,
+        'certificateRequest' => CertificateRequest::factory()->create()->id,
     ];
     $parameters['publication'] = $marriage->publications()->sole()->id;
     $parameters['marriage'] = $marriage->id;

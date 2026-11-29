@@ -8,6 +8,7 @@ import {
     History,
     House,
     MailPlus,
+    ScrollText,
     Palette,
     ShieldCheck,
     Sparkles,
@@ -27,6 +28,7 @@ import { formatPlainDate, inDays } from '@/lib/people';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes/admin';
 import { index as activityIndex } from '@/routes/admin/activity';
+import { index as certificateRequestsIndex } from '@/routes/admin/certificate-requests';
 import { index as changeRequestsIndex } from '@/routes/admin/change-requests';
 import { index as familiesIndex } from '@/routes/admin/families';
 import {
@@ -63,6 +65,7 @@ const props = defineProps<{
             };
         } | null;
         pendingChangeRequests: number | null;
+        pendingCertificateRequests: number | null;
         users: {
             total: number;
             active: number;
@@ -132,7 +135,8 @@ const tones = {
 };
 
 const tiles = computed<Tile[]>(() => {
-    const { members, pendingChangeRequests } = props.stats;
+    const { members, pendingChangeRequests, pendingCertificateRequests } =
+        props.stats;
     const list: Tile[] = [];
 
     if (members) {
@@ -176,6 +180,20 @@ const tiles = computed<Tile[]>(() => {
             tone: tones.amber,
             href: changeRequestsIndex(),
             attention: pendingChangeRequests > 0,
+        });
+    }
+
+    if (pendingCertificateRequests !== null) {
+        list.push({
+            label: 'Certificate requests',
+            value: pendingCertificateRequests,
+            hint: pendingCertificateRequests
+                ? 'Waiting for the office'
+                : 'All caught up',
+            icon: ScrollText,
+            tone: tones.amber,
+            href: certificateRequestsIndex(),
+            attention: pendingCertificateRequests > 0,
         });
     }
 

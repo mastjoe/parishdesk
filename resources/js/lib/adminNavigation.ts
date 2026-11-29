@@ -10,6 +10,7 @@ import {
     UsersRound,
     LayoutGrid,
     Palette,
+    ScrollText,
     Landmark,
     ShieldCheck,
     Users,
@@ -17,6 +18,7 @@ import {
 } from '@lucide/vue';
 import { dashboard } from '@/routes/admin';
 import { index as activityIndex } from '@/routes/admin/activity';
+import { index as certificateRequestsIndex } from '@/routes/admin/certificate-requests';
 import { index as changeRequestsIndex } from '@/routes/admin/change-requests';
 import { index as clergyIndex } from '@/routes/admin/clergy';
 import { index as communitiesIndex } from '@/routes/admin/communities';
@@ -95,6 +97,12 @@ export const adminNavigation: NavGroup[] = [
                 href: marriagesIndex(),
                 icon: HeartHandshake,
                 permissions: ['marriages.view'],
+            },
+            {
+                title: 'Certificate requests',
+                href: certificateRequestsIndex(),
+                icon: ScrollText,
+                permissions: ['sacraments.certificate-requests.manage'],
             },
         ],
     },

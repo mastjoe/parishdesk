@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin\People;
 
+use App\Enums\SacramentType;
 use App\Http\Controllers\Controller;
 use App\Models\Family;
 use App\Models\Member;
+use App\Models\SacramentRecord;
 use App\Support\People\MemberPresenter;
+use App\Support\Sacraments\CertificateRequestPresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
@@ -75,6 +78,27 @@ class LookupController extends Controller
             ]);
 
         return response()->json(['data' => $families]);
+    }
+
+    /**
+     * Find register entries by name, parents or entry number, optionally of
+     * one sacrament, so a certificate request can be linked to its entry.
+     */
+    public function sacraments(Request $request): JsonResponse
+    {
+        Gate::authorize('viewAny', SacramentRecord::class);
+
+        $type = SacramentType::tryFrom((string) $request->string('type'));
+
+        $records = SacramentRecord::query()
+            ->when($type !== null, fn (Builder $query) => $query->where('type', $type))
+            ->tap(fn (Builder $query) => $this->search($query, $request, ['person_name', 'spouse_name', 'father_name', 'mother_name', 'entry_no']))
+            ->orderByDesc('received_on')
+            ->limit(10)
+            ->get()
+            ->map(fn (SacramentRecord $record): array => CertificateRequestPresenter::entry($record));
+
+        return response()->json(['data' => $records]);
     }
 
     /**

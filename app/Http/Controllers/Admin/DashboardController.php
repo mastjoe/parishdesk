@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CertificateRequestStatus;
 use App\Enums\MemberStatus;
 use App\Enums\Permission;
 use App\Http\Controllers\Admin\People\CelebrationController;
 use App\Http\Controllers\Controller;
+use App\Models\CertificateRequest;
 use App\Models\Family;
 use App\Models\Member;
 use App\Models\ProfileChangeRequest;
@@ -38,6 +40,9 @@ class DashboardController extends Controller
                 ] : null,
                 'pendingChangeRequests' => $user->can(Permission::MembersChangeRequestsApprove)
                     ? ProfileChangeRequest::query()->pending()->count()
+                    : null,
+                'pendingCertificateRequests' => $user->can(Permission::SacramentsCertificateRequestsManage)
+                    ? CertificateRequest::query()->where('status', CertificateRequestStatus::Pending)->count()
                     : null,
                 'users' => $user->can(Permission::UsersView) ? [
                     'total' => User::query()->count(),

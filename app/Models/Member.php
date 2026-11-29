@@ -11,6 +11,7 @@ use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -171,6 +172,26 @@ class Member extends Model implements HasMedia
     }
 
     /**
+     * Get the children of the member's family when the member is its father
+     * or mother, the way familyParents() finds a child's parents.
+     *
+     * @return EloquentCollection<int, Member>
+     */
+    public function familyChildren(): EloquentCollection
+    {
+        if ($this->family_id === null || ! $this->family_role?->isParent()) {
+            return new EloquentCollection;
+        }
+
+        return Member::query()
+            ->where('family_id', $this->family_id)
+            ->whereIn('family_role', [FamilyRole::Child, FamilyRole::Dependent])
+            ->whereKeyNot($this->id)
+            ->orderBy('date_of_birth')
+            ->get();
+    }
+
+    /**
      * Get the portal account linked to the member.
      *
      * @return BelongsTo<User, $this>
@@ -188,6 +209,16 @@ class Member extends Model implements HasMedia
     public function changeRequests(): HasMany
     {
         return $this->hasMany(ProfileChangeRequest::class);
+    }
+
+    /**
+     * Get the certificates asked for on the member's behalf.
+     *
+     * @return HasMany<CertificateRequest, $this>
+     */
+    public function certificateRequests(): HasMany
+    {
+        return $this->hasMany(CertificateRequest::class);
     }
 
     /**

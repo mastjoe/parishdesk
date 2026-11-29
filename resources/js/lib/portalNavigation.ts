@@ -1,7 +1,8 @@
 import { usePage } from '@inertiajs/vue3';
-import { Home, User, UsersRound } from '@lucide/vue';
+import { Home, ScrollText, User, UsersRound } from '@lucide/vue';
 import { computed } from 'vue';
 import { dashboard } from '@/routes/portal';
+import { index as certificates } from '@/routes/portal/certificates';
 import { show as family } from '@/routes/portal/family';
 import { show as profile } from '@/routes/portal/profile';
 import type { NavItem } from '@/types';
@@ -19,6 +20,12 @@ export const portalNavigation: (NavItem & { requiresMember?: boolean })[] = [
         requiresMember: true,
     },
     { title: 'My details', href: profile(), icon: User, requiresMember: true },
+    {
+        title: 'Certificates',
+        href: certificates(),
+        icon: ScrollText,
+        requiresMember: true,
+    },
 ];
 
 /**
