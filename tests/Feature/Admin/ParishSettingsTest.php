@@ -130,3 +130,11 @@ test('finance defaults are validated and saved', function () {
         ->currency->toBe('GHS')
         ->fiscal_year_start_month->toBe(7);
 });
+
+test('settings created on first use carry the database defaults', function () {
+    ParishSetting::query()->delete();
+    ParishSetting::flushCache();
+
+    expect(ParishSetting::current()->timezone)->toBe('Africa/Lagos')
+        ->and(ParishSetting::current()->currency)->not->toBeNull();
+});
