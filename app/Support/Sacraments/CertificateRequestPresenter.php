@@ -2,6 +2,7 @@
 
 namespace App\Support\Sacraments;
 
+use App\Enums\SacramentType;
 use App\Models\CertificateRequest;
 use App\Models\SacramentRecord;
 use App\Support\People\MemberPresenter;
@@ -61,5 +62,19 @@ class CertificateRequestPresenter
                 $record->registerReference(),
             ])->filter()->implode(' · '),
         ];
+    }
+
+    /**
+     * Get the sacraments the parish issues a certificate for, as select
+     * options.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    public static function sacramentOptions(): array
+    {
+        return array_map(
+            fn (SacramentType $type): array => ['value' => $type->value, 'label' => $type->label()],
+            SacramentType::withCertificates(),
+        );
     }
 }

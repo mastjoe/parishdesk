@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\Sacraments;
 
 use App\Actions\Sacraments\HandleCertificateRequest;
-use App\Enums\CertificateRequestStatus;
+use App\Actions\Sacraments\ListCertificateRequests;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Sacraments\DeclineCertificateRequestRequest;
 use App\Http\Requests\Admin\Sacraments\LinkCertificateRecordRequest;
@@ -19,42 +19,22 @@ use Inertia\Response;
 class CertificateRequestController extends Controller
 {
     /**
-     * The tabs of the queue and the statuses each shows.
-     *
-     * @var array<string, list<CertificateRequestStatus>>
-     */
-    private const array TABS = [
-        'pending' => [CertificateRequestStatus::Pending],
-        'ready' => [CertificateRequestStatus::Ready],
-        'closed' => [CertificateRequestStatus::Collected, CertificateRequestStatus::Declined, CertificateRequestStatus::Cancelled],
-    ];
-
-    /**
      * List certificate requests, the oldest waiting ones first.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, ListCertificateRequests $requests): Response
     {
         Gate::authorize('viewAny', CertificateRequest::class);
 
-        $tab = array_key_exists((string) $request->query('status'), self::TABS) ? (string) $request->query('status') : 'pending';
+        $tab = ListCertificateRequests::tab($request->string('status')->value());
         $user = $request->user();
 
         return Inertia::render('admin/sacraments/certificate-requests/Index', [
-            'requests' => CertificateRequest::query()
-                ->with(['member.media', 'requester', 'record', 'handler'])
-                ->whereIn('status', self::TABS[$tab])
-                ->orderBy($tab === 'closed' ? 'updated_at' : 'created_at', $tab === 'closed' ? 'desc' : 'asc')
-                ->paginate(15)
-                ->withQueryString()
-                ->through(fn (CertificateRequest $certificateRequest): array => [
-                    ...CertificateRequestPresenter::row($certificateRequest),
-                    'canHandle' => $user->can('handle', $certificateRequest),
-                ]),
+            'requests' => $requests->page($tab, 15)->through(fn (CertificateRequest $certificateRequest): array => [
+                ...CertificateRequestPresenter::row($certificateRequest),
+                'canHandle' => $user->can('handle', $certificateRequest),
+            ]),
             'status' => $tab,
-            'counts' => [
-                'pending' => CertificateRequest::query()->where('status', CertificateRequestStatus::Pending)->count(),
-                'ready' => CertificateRequest::query()->where('status', CertificateRequestStatus::Ready)->count(),
-            ],
+            'counts' => $requests->counts(),
             'can' => [
                 'recordSacraments' => $user->can('create', SacramentRecord::class),
             ],

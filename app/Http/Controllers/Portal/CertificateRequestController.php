@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Actions\Sacraments\ListCertificateRequests;
 use App\Actions\Sacraments\RequestCertificate;
-use App\Enums\SacramentType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\RequestCertificateRequest;
 use App\Models\CertificateRequest;
@@ -23,31 +23,19 @@ class CertificateRequestController extends Controller
      * Show the certificates the member asked for, and the form to ask for
      * another for themselves or one of their children.
      */
-    public function index(Request $request, RequestCertificate $requestCertificate): Response
+    public function index(Request $request, RequestCertificate $requestCertificate, ListCertificateRequests $requests): Response
     {
         $member = $request->user()->member ?? abort(403);
-        $people = $requestCertificate->eligibleMembers($member)->load('media');
 
         return Inertia::render('portal/Certificates', [
-            'requests' => CertificateRequest::query()
-                ->with(['member.media', 'requester', 'record'])
-                ->where('requested_by', $request->user()->id)
-                ->latest()
-                ->get()
+            'requests' => $requests->sentBy($request->user())
                 ->map(fn (CertificateRequest $certificateRequest): array => CertificateRequestPresenter::row($certificateRequest)),
-            'people' => $people->map(fn (Member $person): array => [
+            'people' => $requestCertificate->eligibleMembers($member)->load('media')->map(fn (Member $person): array => [
                 ...MemberPresenter::summary($person),
                 'isMe' => $person->is($member),
-                'entries' => SacramentRecord::query()->forMember($person)
-                    ->whereIn('type', SacramentType::withCertificates())
-                    ->orderBy('received_on')
-                    ->get()
-                    ->map(fn (SacramentRecord $record): array => CertificateRequestPresenter::entry($record)),
+                'entries' => $requests->certifiableEntries($person)->map(fn (SacramentRecord $record): array => CertificateRequestPresenter::entry($record)),
             ])->values(),
-            'sacraments' => array_map(
-                fn (SacramentType $type): array => ['value' => $type->value, 'label' => $type->label()],
-                SacramentType::withCertificates(),
-            ),
+            'sacraments' => CertificateRequestPresenter::sacramentOptions(),
         ]);
     }
 
