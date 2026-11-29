@@ -6,12 +6,15 @@ use App\Http\Controllers\Admin\Access\RoleController;
 use App\Http\Controllers\Admin\Access\UserController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Events\EventController;
 use App\Http\Controllers\Admin\Marriages\BannsLetterController;
 use App\Http\Controllers\Admin\Marriages\BannsObjectionController;
 use App\Http\Controllers\Admin\Marriages\BannsPublicationController;
 use App\Http\Controllers\Admin\Marriages\MarriageApplicationController;
 use App\Http\Controllers\Admin\Marriages\MarriageStageController;
 use App\Http\Controllers\Admin\Marriages\WeddingController;
+use App\Http\Controllers\Admin\Masses\MassIntentionController;
+use App\Http\Controllers\Admin\Masses\MassScheduleController;
 use App\Http\Controllers\Admin\People\CelebrationController;
 use App\Http\Controllers\Admin\People\ChangeRequestController;
 use App\Http\Controllers\Admin\People\ClergyAssignmentController;
@@ -93,6 +96,21 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
             Route::patch('objections/{objection}', [BannsObjectionController::class, 'update'])->name('objections.update');
             Route::post('wedding', [WeddingController::class, 'store'])->name('wedding.store');
             Route::get('letters/{letter}', [BannsLetterController::class, 'show'])->name('letters.show');
+        });
+
+        Route::resource('events', EventController::class)->except('show');
+
+        Route::get('masses', [MassScheduleController::class, 'index'])->name('masses.index');
+        Route::post('masses', [MassScheduleController::class, 'store'])->name('masses.store');
+        Route::put('masses/{mass}', [MassScheduleController::class, 'update'])->name('masses.update');
+        Route::delete('masses/{mass}', [MassScheduleController::class, 'destroy'])->name('masses.destroy');
+
+        Route::get('intentions', [MassIntentionController::class, 'index'])->name('intentions.index');
+        Route::post('intentions', [MassIntentionController::class, 'store'])->name('intentions.store');
+        Route::prefix('intentions/{intention}')->name('intentions.')->group(function () {
+            Route::put('schedule', [MassIntentionController::class, 'schedule'])->name('schedule');
+            Route::post('offered', [MassIntentionController::class, 'offered'])->name('offered');
+            Route::post('cancel', [MassIntentionController::class, 'cancel'])->name('cancel');
         });
 
         Route::get('change-requests', [ChangeRequestController::class, 'index'])->name('change-requests.index');

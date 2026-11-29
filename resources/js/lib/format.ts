@@ -53,3 +53,22 @@ export function formatRelative(value: string | null | undefined): string {
 
     return 'just now';
 }
+
+/**
+ * Format a plain "YYYY-MM-DD" date with its weekday, e.g. "Sun 6 Dec 2026",
+ * without shifting it through a time zone.
+ */
+export function formatDayDate(value: string | null | undefined): string {
+    if (!value) {
+        return '—';
+    }
+
+    const [year, month, day] = value.split('-').map(Number);
+
+    return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    }).format(new Date(year, month - 1, day));
+}

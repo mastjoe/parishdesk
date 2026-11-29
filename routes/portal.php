@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Portal\CertificateRequestController;
 use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\EventController;
 use App\Http\Controllers\Portal\FamilyController;
+use App\Http\Controllers\Portal\MassIntentionController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Middleware\EnsureMemberLinked;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,12 @@ Route::middleware(['auth', 'verified'])
             Route::delete('profile/changes', [ProfileController::class, 'destroy'])->name('profile.changes.destroy');
 
             Route::get('family', FamilyController::class)->name('family.show');
+
+            Route::get('events', EventController::class)->name('events.index');
+
+            Route::get('intentions', [MassIntentionController::class, 'index'])->name('intentions.index');
+            Route::post('intentions', [MassIntentionController::class, 'store'])->name('intentions.store');
+            Route::delete('intentions/{intention}', [MassIntentionController::class, 'destroy'])->name('intentions.destroy');
 
             Route::get('certificates', [CertificateRequestController::class, 'index'])->name('certificates.index');
             Route::post('certificates', [CertificateRequestController::class, 'store'])->name('certificates.store');

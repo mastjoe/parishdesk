@@ -43,6 +43,13 @@ enum Permission: string
     case MarriagesUpdate = 'marriages.update';
     case MarriagesDelete = 'marriages.delete';
 
+    case EventsView = 'events.view';
+    case EventsManage = 'events.manage';
+
+    case MassesScheduleManage = 'masses.schedule.manage';
+    case MassesIntentionsView = 'masses.intentions.view';
+    case MassesIntentionsManage = 'masses.intentions.manage';
+
     case UsersView = 'users.view';
     case UsersInvite = 'users.invite';
     case UsersUpdate = 'users.update';
@@ -99,6 +106,11 @@ enum Permission: string
             self::MarriagesCreate => 'Open marriage applications',
             self::MarriagesUpdate => 'Manage marriage applications and banns',
             self::MarriagesDelete => 'Remove marriage applications',
+            self::EventsView => 'View events',
+            self::EventsManage => 'Create, edit and delete events',
+            self::MassesScheduleManage => 'Manage Mass times',
+            self::MassesIntentionsView => 'View Mass intentions',
+            self::MassesIntentionsManage => 'Book and schedule Mass intentions',
             self::UsersView => 'View users',
             self::UsersInvite => 'Invite users',
             self::UsersUpdate => 'Edit and deactivate users',
@@ -146,6 +158,11 @@ enum Permission: string
             self::MarriagesCreate => 'Open a marriage application for a couple.',
             self::MarriagesUpdate => 'Check documents, publish the banns, handle objections and record the wedding.',
             self::MarriagesDelete => 'Remove applications opened by mistake. They are kept in the audit trail.',
+            self::EventsView => 'Browse the parish calendar, including members-only events.',
+            self::EventsManage => 'Add events to the calendar, change them, and remove them.',
+            self::MassesScheduleManage => 'Set the regular weekly Mass times shown to members.',
+            self::MassesIntentionsView => 'See the Mass intentions booked for each Mass.',
+            self::MassesIntentionsManage => 'Book intentions at the office, schedule the ones members ask for, and mark them offered or cancelled.',
             self::UsersView => 'See the list of staff users and their access.',
             self::UsersInvite => 'Send, resend and revoke staff invitations.',
             self::UsersUpdate => 'Change user details and activate or deactivate accounts.',

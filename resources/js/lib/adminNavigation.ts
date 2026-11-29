@@ -1,5 +1,7 @@
 import {
+    BookHeart,
     BookMarked,
+    CalendarDays,
     Cake,
     Church,
     Cross,
@@ -18,6 +20,9 @@ import {
 } from '@lucide/vue';
 import { dashboard } from '@/routes/admin';
 import { index as activityIndex } from '@/routes/admin/activity';
+import { index as eventsIndex } from '@/routes/admin/events';
+import { index as intentionsIndex } from '@/routes/admin/intentions';
+import { index as massesIndex } from '@/routes/admin/masses';
 import { index as certificateRequestsIndex } from '@/routes/admin/certificate-requests';
 import { index as changeRequestsIndex } from '@/routes/admin/change-requests';
 import { index as clergyIndex } from '@/routes/admin/clergy';
@@ -103,6 +108,32 @@ export const adminNavigation: NavGroup[] = [
                 href: certificateRequestsIndex(),
                 icon: ScrollText,
                 permissions: ['sacraments.certificate-requests.manage'],
+            },
+        ],
+    },
+    {
+        title: 'Parish life',
+        items: [
+            {
+                title: 'Events',
+                href: eventsIndex(),
+                icon: CalendarDays,
+                permissions: ['events.view', 'events.manage'],
+            },
+            {
+                title: 'Mass times',
+                href: massesIndex(),
+                icon: Church,
+                permissions: ['masses.schedule.manage'],
+            },
+            {
+                title: 'Mass intentions',
+                href: intentionsIndex(),
+                icon: BookHeart,
+                permissions: [
+                    'masses.intentions.view',
+                    'masses.intentions.manage',
+                ],
             },
         ],
     },

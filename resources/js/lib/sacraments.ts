@@ -46,3 +46,11 @@ export const certificateRequestTone: Record<string, string> = {
     declined: 'red',
     cancelled: 'slate',
 };
+
+/** The badge tone for each Mass intention status. */
+export const massIntentionTone: Record<string, string> = {
+    requested: 'amber',
+    scheduled: 'blue',
+    offered: 'green',
+    cancelled: 'slate',
+};

@@ -5,8 +5,11 @@ use App\Models\BannsObjection;
 use App\Models\CertificateRequest;
 use App\Models\ClergyAssignment;
 use App\Models\Community;
+use App\Models\Event;
 use App\Models\Family;
 use App\Models\MarriageApplication;
+use App\Models\MassIntention;
+use App\Models\MassSchedule;
 use App\Models\Member;
 use App\Models\ProfileChangeRequest;
 use App\Models\Role;
@@ -41,6 +44,9 @@ test('every admin route requires its own permission', function () {
         'objection' => BannsObjection::factory()->for($marriage, 'application')->create()->id,
         'letter' => BannsLetter::Confirmation->value,
         'certificateRequest' => CertificateRequest::factory()->create()->id,
+        'event' => Event::factory()->create()->id,
+        'mass' => MassSchedule::factory()->create()->id,
+        'intention' => MassIntention::factory()->create()->id,
     ];
     $parameters['publication'] = $marriage->publications()->sole()->id;
     $parameters['marriage'] = $marriage->id;
