@@ -6,6 +6,8 @@ use App\Http\Controllers\Portal\EventController;
 use App\Http\Controllers\Portal\FamilyController;
 use App\Http\Controllers\Portal\MassIntentionController;
 use App\Http\Controllers\Portal\ProfileController;
+use App\Http\Controllers\Portal\SocietyController;
+use App\Http\Controllers\Portal\SocietyMemberController;
 use App\Http\Middleware\EnsureMemberLinked;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +35,14 @@ Route::middleware(['auth', 'verified'])
             Route::get('family', FamilyController::class)->name('family.show');
 
             Route::get('events', EventController::class)->name('events.index');
+
+            Route::get('societies', [SocietyController::class, 'index'])->name('societies.index');
+            Route::scopeBindings()->prefix('societies/{society}')->name('societies.')->group(function () {
+                Route::get('/', [SocietyController::class, 'show'])->name('show');
+                Route::get('candidates', [SocietyController::class, 'candidates'])->name('candidates');
+                Route::post('members', [SocietyMemberController::class, 'store'])->name('members.store');
+                Route::patch('members/{membership}', [SocietyMemberController::class, 'update'])->name('members.update');
+            });
 
             Route::get('intentions', [MassIntentionController::class, 'index'])->name('intentions.index');
             Route::post('intentions', [MassIntentionController::class, 'store'])->name('intentions.store');

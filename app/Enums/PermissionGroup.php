@@ -10,6 +10,7 @@ enum PermissionGroup: string
     case Clergy = 'clergy';
     case Sacraments = 'sacraments';
     case Marriages = 'marriages';
+    case Societies = 'societies';
     case Events = 'events';
     case Masses = 'masses';
     case Users = 'users';
@@ -29,6 +30,7 @@ enum PermissionGroup: string
             self::Clergy => 'Clergy',
             self::Sacraments => 'Sacraments',
             self::Marriages => 'Marriage & Banns',
+            self::Societies => 'Societies',
             self::Events => 'Events',
             self::Masses => 'Masses',
             self::Users => 'Users & Invitations',
@@ -50,6 +52,7 @@ enum PermissionGroup: string
             self::Clergy => 'The priests and deacons who serve or have served the parish.',
             self::Sacraments => 'The sacramental registers and their godparents, sponsors and witnesses.',
             self::Marriages => 'Marriage applications, their documents, the banns and any objections raised.',
+            self::Societies => 'Pious societies, choirs, councils and committees, their members and their leaders over the years.',
             self::Events => 'Parish events and the calendar members see in the portal.',
             self::Masses => 'The weekly Mass times and the Mass intentions members book.',
             self::Users => 'Staff accounts, invitations, and the access given to each user.',

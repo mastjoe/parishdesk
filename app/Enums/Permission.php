@@ -43,6 +43,11 @@ enum Permission: string
     case MarriagesUpdate = 'marriages.update';
     case MarriagesDelete = 'marriages.delete';
 
+    case SocietiesView = 'societies.view';
+    case SocietiesCreate = 'societies.create';
+    case SocietiesUpdate = 'societies.update';
+    case SocietiesDelete = 'societies.delete';
+
     case EventsView = 'events.view';
     case EventsManage = 'events.manage';
 
@@ -106,6 +111,10 @@ enum Permission: string
             self::MarriagesCreate => 'Open marriage applications',
             self::MarriagesUpdate => 'Manage marriage applications and banns',
             self::MarriagesDelete => 'Remove marriage applications',
+            self::SocietiesView => 'View societies',
+            self::SocietiesCreate => 'Create societies',
+            self::SocietiesUpdate => 'Manage society members and leaders',
+            self::SocietiesDelete => 'Delete societies',
             self::EventsView => 'View events',
             self::EventsManage => 'Create, edit and delete events',
             self::MassesScheduleManage => 'Manage Mass times',
@@ -158,6 +167,10 @@ enum Permission: string
             self::MarriagesCreate => 'Open a marriage application for a couple.',
             self::MarriagesUpdate => 'Check documents, publish the banns, handle objections and record the wedding.',
             self::MarriagesDelete => 'Remove applications opened by mistake. They are kept in the audit trail.',
+            self::SocietiesView => 'Browse the societies, their members and their leadership history.',
+            self::SocietiesCreate => 'Add a society, choir, council or committee.',
+            self::SocietiesUpdate => 'Change a society, its members, its offices and who holds them.',
+            self::SocietiesDelete => 'Remove a society. It stays in the audit trail.',
             self::EventsView => 'Browse the parish calendar, including members-only events.',
             self::EventsManage => 'Add events to the calendar, change them, and remove them.',
             self::MassesScheduleManage => 'Set the regular weekly Mass times shown to members.',

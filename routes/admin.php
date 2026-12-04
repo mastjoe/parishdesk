@@ -32,6 +32,10 @@ use App\Http\Controllers\Admin\Sacraments\SacramentRecordController;
 use App\Http\Controllers\Admin\Settings\AppearanceController;
 use App\Http\Controllers\Admin\Settings\FinanceSettingsController;
 use App\Http\Controllers\Admin\Settings\ParishProfileController;
+use App\Http\Controllers\Admin\Societies\LeadershipTermController;
+use App\Http\Controllers\Admin\Societies\SocietyController;
+use App\Http\Controllers\Admin\Societies\SocietyMemberController;
+use App\Http\Controllers\Admin\Societies\SocietyPositionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -96,6 +100,19 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
             Route::patch('objections/{objection}', [BannsObjectionController::class, 'update'])->name('objections.update');
             Route::post('wedding', [WeddingController::class, 'store'])->name('wedding.store');
             Route::get('letters/{letter}', [BannsLetterController::class, 'show'])->name('letters.show');
+        });
+
+        Route::resource('societies', SocietyController::class);
+        Route::scopeBindings()->prefix('societies/{society}')->name('societies.')->group(function () {
+            Route::post('members', [SocietyMemberController::class, 'store'])->name('members.store');
+            Route::patch('members/{membership}', [SocietyMemberController::class, 'update'])->name('members.update');
+            Route::delete('members/{membership}', [SocietyMemberController::class, 'destroy'])->name('members.destroy');
+            Route::post('offices', [SocietyPositionController::class, 'store'])->name('offices.store');
+            Route::patch('offices/{position}', [SocietyPositionController::class, 'update'])->name('offices.update');
+            Route::delete('offices/{position}', [SocietyPositionController::class, 'destroy'])->name('offices.destroy');
+            Route::post('terms', [LeadershipTermController::class, 'store'])->name('terms.store');
+            Route::patch('terms/{term}', [LeadershipTermController::class, 'update'])->name('terms.update');
+            Route::delete('terms/{term}', [LeadershipTermController::class, 'destroy'])->name('terms.destroy');
         });
 
         Route::resource('events', EventController::class)->except('show');

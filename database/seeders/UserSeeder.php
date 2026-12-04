@@ -46,6 +46,7 @@ class UserSeeder extends Seeder
             Permission::SacramentsView, Permission::SacramentsCreate, Permission::SacramentsUpdate, Permission::SacramentsDelete,
             Permission::SacramentsCertificateRequestsManage,
             Permission::MarriagesView, Permission::MarriagesCreate, Permission::MarriagesUpdate, Permission::MarriagesDelete,
+            Permission::SocietiesView, Permission::SocietiesCreate, Permission::SocietiesUpdate, Permission::SocietiesDelete,
             Permission::EventsView, Permission::EventsManage,
             Permission::MassesScheduleManage, Permission::MassesIntentionsView, Permission::MassesIntentionsManage,
         ]);
@@ -64,7 +65,7 @@ class UserSeeder extends Seeder
         $auditor = $this->role('Auditor', 'teal', 'Read-only access to users, roles and the audit log.', [
             Permission::UsersView, Permission::RolesView, Permission::ActivityView,
             Permission::MembersView, Permission::FamiliesView, Permission::CommunitiesView, Permission::ClergyView,
-            Permission::SacramentsView, Permission::MarriagesView, Permission::EventsView, Permission::MassesIntentionsView,
+            Permission::SacramentsView, Permission::MarriagesView, Permission::SocietiesView, Permission::EventsView, Permission::MassesIntentionsView,
         ]);
 
         $this->user('Super Admin', 'superadmin@example.com', roles: [Role::SUPER_ADMIN]);

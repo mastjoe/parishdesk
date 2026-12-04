@@ -3,6 +3,7 @@ import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
 import {
     Cake,
     Check,
+    HandHeart,
     Home,
     KeyRound,
     MailCheck,
@@ -35,11 +36,13 @@ import {
     sacramentTile,
     sacramentTone,
 } from '@/lib/sacraments';
+import { yearSpan } from '@/lib/societies';
 import { cn } from '@/lib/utils';
 import { index as changeRequestsIndex } from '@/routes/admin/change-requests';
 import { show as familyShow } from '@/routes/admin/families';
 import { destroy, edit, index, show } from '@/routes/admin/members';
 import { store as storeInvitation } from '@/routes/admin/members/invitation';
+import { show as societyShow } from '@/routes/admin/societies';
 import {
     create as createSacrament,
     show as sacramentShow,
@@ -109,7 +112,23 @@ const props = defineProps<{
         viewFamily: boolean;
         viewSacraments: boolean;
         recordSacraments: boolean;
+        viewSocieties: boolean;
     };
+    societies: {
+        id: number;
+        name: string;
+        categoryLabel: string;
+        isDeleted: boolean;
+        joinedOn: string | null;
+        leftOn: string | null;
+        isCurrent: boolean;
+        offices: {
+            title: string;
+            startedOn: string;
+            endedOn: string | null;
+            isCurrent: boolean;
+        }[];
+    }[];
     invitationValidDays: number;
 }>();
 
@@ -749,6 +768,70 @@ const valueOf = (field: string, value: string | null) => {
 
             <!-- Portal access -->
             <aside class="flex flex-col gap-6">
+                <section
+                    v-if="can.viewSocieties"
+                    class="rounded-xl border bg-card"
+                >
+                    <header class="flex items-center gap-2 border-b px-5 py-4">
+                        <HandHeart class="size-4 text-primary" />
+                        <h2 class="font-semibold">Societies</h2>
+                    </header>
+                    <ul v-if="societies.length" class="divide-y text-sm">
+                        <li
+                            v-for="society in societies"
+                            :key="society.id"
+                            class="flex flex-col gap-1 px-5 py-3"
+                            :class="society.isCurrent ? '' : 'opacity-70'"
+                        >
+                            <div class="flex items-center gap-2">
+                                <component
+                                    :is="society.isDeleted ? 'span' : Link"
+                                    :href="
+                                        society.isDeleted
+                                            ? undefined
+                                            : societyShow(society.id)
+                                    "
+                                    class="flex-1 truncate font-medium"
+                                    :class="
+                                        society.isDeleted
+                                            ? ''
+                                            : 'hover:underline'
+                                    "
+                                    >{{ society.name }}</component
+                                >
+                                <span
+                                    class="shrink-0 text-xs text-muted-foreground tabular-nums"
+                                    >{{
+                                        yearSpan(
+                                            society.joinedOn,
+                                            society.leftOn,
+                                        )
+                                    }}</span
+                                >
+                            </div>
+                            <p
+                                v-for="office in society.offices"
+                                :key="`${office.title}-${office.startedOn}`"
+                                class="text-xs text-muted-foreground"
+                            >
+                                <span
+                                    :class="
+                                        office.isCurrent
+                                            ? 'font-medium text-primary'
+                                            : ''
+                                    "
+                                    >{{ office.title }}</span
+                                >
+                                ·
+                                {{ yearSpan(office.startedOn, office.endedOn) }}
+                            </p>
+                        </li>
+                    </ul>
+                    <p v-else class="px-5 py-4 text-sm text-muted-foreground">
+                        Not in any society.
+                    </p>
+                </section>
+
                 <section class="rounded-xl border bg-card">
                     <header class="flex items-center gap-2 border-b px-5 py-4">
                         <MailCheck class="size-4 text-primary" />

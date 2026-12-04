@@ -233,6 +233,26 @@ class Member extends Model implements HasMedia
     }
 
     /**
+     * Get the member's society memberships, past and present.
+     *
+     * @return HasMany<SocietyMembership, $this>
+     */
+    public function societyMemberships(): HasMany
+    {
+        return $this->hasMany(SocietyMembership::class);
+    }
+
+    /**
+     * Get the society offices the member holds or held.
+     *
+     * @return HasMany<SocietyLeadershipTerm, $this>
+     */
+    public function leadershipTerms(): HasMany
+    {
+        return $this->hasMany(SocietyLeadershipTerm::class);
+    }
+
+    /**
      * Get the latest portal invitation sent to the member.
      *
      * @return HasOne<UserInvitation, $this>

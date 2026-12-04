@@ -6,6 +6,7 @@ import {
     Church,
     Cross,
     HeartHandshake,
+    HandHeart,
     FileClock,
     History,
     House,
@@ -32,6 +33,7 @@ import { index as marriagesIndex } from '@/routes/admin/marriages';
 import { celebrations, index as membersIndex } from '@/routes/admin/members';
 import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as sacramentsIndex } from '@/routes/admin/sacraments';
+import { index as societiesIndex } from '@/routes/admin/societies';
 import { edit as appearanceEdit } from '@/routes/admin/settings/appearance';
 import { edit as financeEdit } from '@/routes/admin/settings/finance';
 import { edit as parishEdit } from '@/routes/admin/settings/parish';
@@ -114,6 +116,17 @@ export const adminNavigation: NavGroup[] = [
     {
         title: 'Parish life',
         items: [
+            {
+                title: 'Societies',
+                href: societiesIndex(),
+                icon: HandHeart,
+                permissions: [
+                    'societies.view',
+                    'societies.create',
+                    'societies.update',
+                    'societies.delete',
+                ],
+            },
             {
                 title: 'Events',
                 href: eventsIndex(),

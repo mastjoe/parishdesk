@@ -14,6 +14,8 @@ use App\Models\Member;
 use App\Models\ProfileChangeRequest;
 use App\Models\Role;
 use App\Models\SacramentRecord;
+use App\Models\SocietyLeadershipTerm;
+use App\Models\SocietyMembership;
 use App\Models\User;
 use App\Models\UserInvitation;
 use Illuminate\Routing\Route as RouteDefinition;
@@ -47,6 +49,10 @@ test('every admin route requires its own permission', function () {
         'event' => Event::factory()->create()->id,
         'mass' => MassSchedule::factory()->create()->id,
         'intention' => MassIntention::factory()->create()->id,
+        'society' => ($term = SocietyLeadershipTerm::factory()->create())->society_id,
+        'position' => $term->society_position_id,
+        'term' => $term->id,
+        'membership' => SocietyMembership::factory()->create(['society_id' => $term->society_id])->id,
     ];
     $parameters['publication'] = $marriage->publications()->sole()->id;
     $parameters['marriage'] = $marriage->id;

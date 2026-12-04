@@ -6,6 +6,7 @@ use App\Enums\FamilyRole;
 use App\Enums\MaritalStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
+use App\Models\SocietyMembership;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -52,6 +53,10 @@ class DashboardController extends Controller
                     $this->upcoming('anniversary', $member->marital_status === MaritalStatus::Married ? $member->wedding_date : null),
                 ])),
                 'hasPendingChanges' => $member->changeRequests()->pending()->exists(),
+                'societies' => $member->societyMemberships()->current()->whereHas('society')->with('society:id,name')->get()
+                    ->map(fn (SocietyMembership $membership): string => $membership->society->name)
+                    ->sort()
+                    ->values(),
             ] : null,
         ]);
     }
