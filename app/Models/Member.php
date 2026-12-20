@@ -11,6 +11,7 @@ use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -145,6 +146,52 @@ class Member extends Model implements HasMedia
     }
 
     /**
+     * Get the member's father and mother from their family.
+     *
+     * A child's parents are the father and mother of their family; a
+     * parent's own parents are not in the family, so none are found.
+     *
+     * @return array{father: Member|null, mother: Member|null}
+     */
+    public function familyParents(): array
+    {
+        if ($this->family === null || ! in_array($this->family_role, [FamilyRole::Child, FamilyRole::Dependent], true)) {
+            return ['father' => null, 'mother' => null];
+        }
+
+        $parents = $this->family->members()
+            ->whereIn('family_role', [FamilyRole::Father, FamilyRole::Mother])
+            ->whereKeyNot($this->id)
+            ->get()
+            ->keyBy(fn (Member $parent): string => $parent->family_role->value ?? '');
+
+        return [
+            'father' => $parents->get(FamilyRole::Father->value),
+            'mother' => $parents->get(FamilyRole::Mother->value),
+        ];
+    }
+
+    /**
+     * Get the children of the member's family when the member is its father
+     * or mother, the way familyParents() finds a child's parents.
+     *
+     * @return EloquentCollection<int, Member>
+     */
+    public function familyChildren(): EloquentCollection
+    {
+        if ($this->family_id === null || ! $this->family_role?->isParent()) {
+            return new EloquentCollection;
+        }
+
+        return Member::query()
+            ->where('family_id', $this->family_id)
+            ->whereIn('family_role', [FamilyRole::Child, FamilyRole::Dependent])
+            ->whereKeyNot($this->id)
+            ->orderBy('date_of_birth')
+            ->get();
+    }
+
+    /**
      * Get the portal account linked to the member.
      *
      * @return BelongsTo<User, $this>
@@ -165,6 +212,16 @@ class Member extends Model implements HasMedia
     }
 
     /**
+     * Get the certificates asked for on the member's behalf.
+     *
+     * @return HasMany<CertificateRequest, $this>
+     */
+    public function certificateRequests(): HasMany
+    {
+        return $this->hasMany(CertificateRequest::class);
+    }
+
+    /**
      * Get the sacraments the member received, not counting marriages in
      * which they are the spouse (see SacramentRecord::scopeForMember()).
      *
@@ -173,6 +230,26 @@ class Member extends Model implements HasMedia
     public function sacraments(): HasMany
     {
         return $this->hasMany(SacramentRecord::class);
+    }
+
+    /**
+     * Get the member's society memberships, past and present.
+     *
+     * @return HasMany<SocietyMembership, $this>
+     */
+    public function societyMemberships(): HasMany
+    {
+        return $this->hasMany(SocietyMembership::class);
+    }
+
+    /**
+     * Get the society offices the member holds or held.
+     *
+     * @return HasMany<SocietyLeadershipTerm, $this>
+     */
+    public function leadershipTerms(): HasMany
+    {
+        return $this->hasMany(SocietyLeadershipTerm::class);
     }
 
     /**

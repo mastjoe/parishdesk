@@ -6,6 +6,15 @@ use App\Http\Controllers\Admin\Access\RoleController;
 use App\Http\Controllers\Admin\Access\UserController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Events\EventController;
+use App\Http\Controllers\Admin\Marriages\BannsLetterController;
+use App\Http\Controllers\Admin\Marriages\BannsObjectionController;
+use App\Http\Controllers\Admin\Marriages\BannsPublicationController;
+use App\Http\Controllers\Admin\Marriages\MarriageApplicationController;
+use App\Http\Controllers\Admin\Marriages\MarriageStageController;
+use App\Http\Controllers\Admin\Marriages\WeddingController;
+use App\Http\Controllers\Admin\Masses\MassIntentionController;
+use App\Http\Controllers\Admin\Masses\MassScheduleController;
 use App\Http\Controllers\Admin\People\CelebrationController;
 use App\Http\Controllers\Admin\People\ChangeRequestController;
 use App\Http\Controllers\Admin\People\ClergyAssignmentController;
@@ -17,10 +26,16 @@ use App\Http\Controllers\Admin\People\MemberController;
 use App\Http\Controllers\Admin\People\MemberExportController;
 use App\Http\Controllers\Admin\People\MemberImportController;
 use App\Http\Controllers\Admin\People\MemberInvitationController;
+use App\Http\Controllers\Admin\Sacraments\CertificateRequestController;
+use App\Http\Controllers\Admin\Sacraments\SacramentCertificateController;
 use App\Http\Controllers\Admin\Sacraments\SacramentRecordController;
 use App\Http\Controllers\Admin\Settings\AppearanceController;
 use App\Http\Controllers\Admin\Settings\FinanceSettingsController;
 use App\Http\Controllers\Admin\Settings\ParishProfileController;
+use App\Http\Controllers\Admin\Societies\LeadershipTermController;
+use App\Http\Controllers\Admin\Societies\SocietyController;
+use App\Http\Controllers\Admin\Societies\SocietyMemberController;
+use App\Http\Controllers\Admin\Societies\SocietyPositionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -63,12 +78,65 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::resource('clergy', ClergyAssignmentController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::resource('sacraments', SacramentRecordController::class);
+        Route::get('sacraments/{sacrament}/certificate', [SacramentCertificateController::class, 'show'])->name('sacraments.certificate');
+
+        Route::get('certificate-requests', [CertificateRequestController::class, 'index'])->name('certificate-requests.index');
+        Route::prefix('certificate-requests/{certificateRequest}')->name('certificate-requests.')->group(function () {
+            Route::put('record', [CertificateRequestController::class, 'link'])->name('link');
+            Route::post('ready', [CertificateRequestController::class, 'ready'])->name('ready');
+            Route::post('collected', [CertificateRequestController::class, 'collected'])->name('collected');
+            Route::post('decline', [CertificateRequestController::class, 'decline'])->name('decline');
+        });
+
+        Route::resource('marriages', MarriageApplicationController::class);
+        Route::scopeBindings()->prefix('marriages/{marriage}')->name('marriages.')->group(function () {
+            Route::put('checks', [MarriageStageController::class, 'checks'])->name('checks.update');
+            Route::post('verification', [MarriageStageController::class, 'verify'])->name('verify');
+            Route::post('clearance', [MarriageStageController::class, 'clear'])->name('clear');
+            Route::post('withdrawal', [MarriageStageController::class, 'withdraw'])->name('withdraw');
+            Route::post('banns', [BannsPublicationController::class, 'store'])->name('banns.store');
+            Route::delete('banns/{publication}', [BannsPublicationController::class, 'destroy'])->name('banns.destroy');
+            Route::post('objections', [BannsObjectionController::class, 'store'])->name('objections.store');
+            Route::patch('objections/{objection}', [BannsObjectionController::class, 'update'])->name('objections.update');
+            Route::post('wedding', [WeddingController::class, 'store'])->name('wedding.store');
+            Route::get('letters/{letter}', [BannsLetterController::class, 'show'])->name('letters.show');
+        });
+
+        Route::resource('societies', SocietyController::class);
+        Route::scopeBindings()->prefix('societies/{society}')->name('societies.')->group(function () {
+            Route::post('members', [SocietyMemberController::class, 'store'])->name('members.store');
+            Route::patch('members/{membership}', [SocietyMemberController::class, 'update'])->name('members.update');
+            Route::delete('members/{membership}', [SocietyMemberController::class, 'destroy'])->name('members.destroy');
+            Route::post('offices', [SocietyPositionController::class, 'store'])->name('offices.store');
+            Route::patch('offices/{position}', [SocietyPositionController::class, 'update'])->name('offices.update');
+            Route::delete('offices/{position}', [SocietyPositionController::class, 'destroy'])->name('offices.destroy');
+            Route::post('terms', [LeadershipTermController::class, 'store'])->name('terms.store');
+            Route::patch('terms/{term}', [LeadershipTermController::class, 'update'])->name('terms.update');
+            Route::delete('terms/{term}', [LeadershipTermController::class, 'destroy'])->name('terms.destroy');
+        });
+
+        Route::resource('events', EventController::class)->except('show');
+
+        Route::get('masses', [MassScheduleController::class, 'index'])->name('masses.index');
+        Route::post('masses', [MassScheduleController::class, 'store'])->name('masses.store');
+        Route::put('masses/{mass}', [MassScheduleController::class, 'update'])->name('masses.update');
+        Route::delete('masses/{mass}', [MassScheduleController::class, 'destroy'])->name('masses.destroy');
+
+        Route::get('intentions', [MassIntentionController::class, 'index'])->name('intentions.index');
+        Route::post('intentions', [MassIntentionController::class, 'store'])->name('intentions.store');
+        Route::prefix('intentions/{intention}')->name('intentions.')->group(function () {
+            Route::put('schedule', [MassIntentionController::class, 'schedule'])->name('schedule');
+            Route::post('offered', [MassIntentionController::class, 'offered'])->name('offered');
+            Route::post('cancel', [MassIntentionController::class, 'cancel'])->name('cancel');
+        });
 
         Route::get('change-requests', [ChangeRequestController::class, 'index'])->name('change-requests.index');
         Route::patch('change-requests/{changeRequest}', [ChangeRequestController::class, 'update'])->name('change-requests.update');
 
         Route::get('lookup/members', [LookupController::class, 'members'])->name('lookup.members');
+        Route::get('lookup/members/{member}/parents', [LookupController::class, 'parents'])->name('lookup.parents');
         Route::get('lookup/families', [LookupController::class, 'families'])->name('lookup.families');
+        Route::get('lookup/sacraments', [LookupController::class, 'sacraments'])->name('lookup.sacraments');
 
         Route::resource('roles', RoleController::class)->except('show');
         Route::post('roles/{role}/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -78,16 +79,30 @@ class ParishSetting extends Model implements HasMedia
     }
 
     /**
+     * Get the start of today in the parish time zone.
+     */
+    public static function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now(self::current()->timezone)->startOfDay();
+    }
+
+    /**
      * Get the parish settings, creating the row with defaults when missing.
      *
      * Only the raw attributes are cached, because the cache store refuses to
      * unserialize objects (see "serializable_classes" in config/cache.php).
+     * A new row is read back first, so the cache holds the column defaults
+     * (time zone, currency) the database filled in.
      */
     public static function current(): self
     {
         $attributes = Cache::rememberForever(
             self::CACHE_KEY,
-            fn (): array => self::query()->firstOrCreate([], ['name' => config('app.name')])->getAttributes(),
+            function (): array {
+                $settings = self::query()->firstOrCreate([], ['name' => config('app.name')]);
+
+                return ($settings->wasRecentlyCreated ? $settings->refresh() : $settings)->getAttributes();
+            },
         );
 
         return (new self)->newFromBuilder($attributes);

@@ -19,6 +19,7 @@ import { formatPlainDate, inDays } from '@/lib/people';
 import { cn } from '@/lib/utils';
 import { show as family } from '@/routes/portal/family';
 import { show as profile } from '@/routes/portal/profile';
+import { index as societies } from '@/routes/portal/societies';
 
 type Celebration = {
     type: 'birthday' | 'anniversary';
@@ -42,6 +43,7 @@ const props = defineProps<{
         } | null;
         celebrations: Celebration[];
         hasPendingChanges: boolean;
+        societies: string[];
     } | null;
 }>();
 
@@ -100,9 +102,9 @@ const upcoming = [
         tone: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
     },
     {
-        title: 'Societies',
-        description: 'Your groups and their news',
-        icon: HeartHandshake,
+        title: 'Announcements',
+        description: 'News from the parish and your societies',
+        icon: Megaphone,
         tone: 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
     },
 ];
@@ -316,6 +318,35 @@ const upcoming = [
                     >
                         <Clock class="size-3.5" /> Changes waiting for review
                     </span>
+                </Link>
+
+                <Link
+                    :href="societies()"
+                    class="group relative isolate flex flex-col gap-4 overflow-hidden rounded-2xl border bg-card p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md sm:col-span-2"
+                >
+                    <div
+                        class="pointer-events-none absolute -top-12 -right-12 -z-10 size-36 rounded-full bg-amber-500/15 blur-2xl"
+                    />
+                    <div class="flex items-center justify-between">
+                        <span
+                            class="flex size-11 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400"
+                        >
+                            <HeartHandshake class="size-5" />
+                        </span>
+                        <ChevronRight
+                            class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                        />
+                    </div>
+                    <div>
+                        <p class="font-semibold">My societies</p>
+                        <p class="text-sm text-muted-foreground">
+                            {{
+                                member.societies.length
+                                    ? member.societies.join(' · ')
+                                    : 'Not in any society yet'
+                            }}
+                        </p>
+                    </div>
                 </Link>
             </div>
         </template>
