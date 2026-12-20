@@ -14,12 +14,15 @@ import {
     UsersRound,
 } from '@lucide/vue';
 import { computed } from 'vue';
+import AnnouncementCard from '@/components/announcements/AnnouncementCard.vue';
 import MemberAvatar from '@/components/people/MemberAvatar.vue';
 import { formatPlainDate, inDays } from '@/lib/people';
 import { cn } from '@/lib/utils';
+import { index as announcementsIndex } from '@/routes/portal/announcements';
 import { show as family } from '@/routes/portal/family';
 import { show as profile } from '@/routes/portal/profile';
 import { index as societies } from '@/routes/portal/societies';
+import type { MemberAnnouncement } from '@/types';
 
 type Celebration = {
     type: 'birthday' | 'anniversary';
@@ -45,6 +48,8 @@ const props = defineProps<{
         hasPendingChanges: boolean;
         societies: string[];
     } | null;
+    announcements: MemberAnnouncement[];
+    unreadAnnouncements: number;
 }>();
 
 const page = usePage();
@@ -101,12 +106,6 @@ const upcoming = [
         icon: CalendarDays,
         tone: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
     },
-    {
-        title: 'Announcements',
-        description: 'News from the parish and your societies',
-        icon: Megaphone,
-        tone: 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
-    },
 ];
 </script>
 
@@ -160,6 +159,49 @@ const upcoming = [
                         </span>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- Announcements -->
+        <section v-if="announcements.length" class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <h2
+                    class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                >
+                    Announcements
+                    <template v-if="unreadAnnouncements">
+                        · {{ unreadAnnouncements }} new
+                    </template>
+                </h2>
+                <Link
+                    :href="announcementsIndex()"
+                    class="text-sm font-medium text-primary hover:underline"
+                    >See all</Link
+                >
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <AnnouncementCard
+                    v-for="announcement in announcements"
+                    :key="announcement.id"
+                    :announcement="announcement"
+                />
+            </div>
+        </section>
+        <section
+            v-else
+            class="flex flex-col items-center gap-3 rounded-2xl border bg-gradient-to-b from-card to-muted/30 px-6 py-10 text-center"
+        >
+            <span
+                class="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+            >
+                <Megaphone class="size-6" />
+            </span>
+            <div>
+                <p class="font-semibold">No announcements yet</p>
+                <p class="text-sm text-muted-foreground">
+                    Parish announcements will show up here as soon as they are
+                    published.
+                </p>
             </div>
         </section>
 
@@ -358,7 +400,7 @@ const upcoming = [
             >
                 Coming soon
             </h2>
-            <div class="grid gap-3 sm:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2">
                 <div
                     v-for="item in upcoming"
                     :key="item.title"
@@ -381,24 +423,6 @@ const upcoming = [
                         </p>
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <!-- Announcements -->
-        <section
-            class="flex flex-col items-center gap-3 rounded-2xl border bg-gradient-to-b from-card to-muted/30 px-6 py-10 text-center"
-        >
-            <span
-                class="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
-            >
-                <Megaphone class="size-6" />
-            </span>
-            <div>
-                <p class="font-semibold">No announcements yet</p>
-                <p class="text-sm text-muted-foreground">
-                    Parish announcements will show up here as soon as they are
-                    published.
-                </p>
             </div>
         </section>
     </div>

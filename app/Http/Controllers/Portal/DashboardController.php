@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Actions\Announcements\ListAnnouncements;
 use App\Enums\FamilyRole;
 use App\Enums\MaritalStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Member;
 use App\Models\SocietyMembership;
+use App\Support\Announcements\AnnouncementPresenter;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,9 +23,14 @@ class DashboardController extends Controller
     private const int CELEBRATION_NOTICE_DAYS = 30;
 
     /**
+     * How many announcements the home page leads with.
+     */
+    private const int ANNOUNCEMENT_LIMIT = 4;
+
+    /**
      * Show the member portal home.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, ListAnnouncements $announcements): Response
     {
         $member = $request->user()->member?->load([
             'family' => fn ($query) => $query->withCount('members'),
@@ -58,6 +66,10 @@ class DashboardController extends Controller
                     ->sort()
                     ->values(),
             ] : null,
+            'announcements' => $member !== null
+                ? $announcements->topFor($member, $request->user(), self::ANNOUNCEMENT_LIMIT)->map(fn (Announcement $announcement): array => AnnouncementPresenter::forMember($announcement))
+                : [],
+            'unreadAnnouncements' => $member !== null ? $announcements->unreadCount($member, $request->user()) : 0,
         ]);
     }
 
