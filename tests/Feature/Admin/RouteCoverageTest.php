@@ -1,12 +1,21 @@
 <?php
 
+use App\Enums\BannsLetter;
+use App\Models\BannsObjection;
+use App\Models\CertificateRequest;
 use App\Models\ClergyAssignment;
 use App\Models\Community;
+use App\Models\Event;
 use App\Models\Family;
+use App\Models\MarriageApplication;
+use App\Models\MassIntention;
+use App\Models\MassSchedule;
 use App\Models\Member;
 use App\Models\ProfileChangeRequest;
 use App\Models\Role;
 use App\Models\SacramentRecord;
+use App\Models\SocietyLeadershipTerm;
+use App\Models\SocietyMembership;
 use App\Models\User;
 use App\Models\UserInvitation;
 use Illuminate\Routing\Route as RouteDefinition;
@@ -33,7 +42,20 @@ test('every admin route requires its own permission', function () {
         'clergy' => ClergyAssignment::factory()->create()->id,
         'changeRequest' => ProfileChangeRequest::factory()->for($member)->create()->id,
         'sacrament' => SacramentRecord::factory()->create()->id,
+        'marriage' => $marriage = MarriageApplication::factory()->withBanns(1)->create(),
+        'objection' => BannsObjection::factory()->for($marriage, 'application')->create()->id,
+        'letter' => BannsLetter::Confirmation->value,
+        'certificateRequest' => CertificateRequest::factory()->create()->id,
+        'event' => Event::factory()->create()->id,
+        'mass' => MassSchedule::factory()->create()->id,
+        'intention' => MassIntention::factory()->create()->id,
+        'society' => ($term = SocietyLeadershipTerm::factory()->create())->society_id,
+        'position' => $term->society_position_id,
+        'term' => $term->id,
+        'membership' => SocietyMembership::factory()->create(['society_id' => $term->society_id])->id,
     ];
+    $parameters['publication'] = $marriage->publications()->sole()->id;
+    $parameters['marriage'] = $marriage->id;
     $parameters['member'] = $member->id;
 
     $routes = collect(Route::getRoutes()->getRoutes())

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\People;
 
+use App\Actions\Families\SaveFamily;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\People\SaveFamilyRequest;
 use App\Models\Family;
@@ -12,7 +13,6 @@ use App\Support\Table\TableQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,20 +64,11 @@ class FamilyController extends Controller
     /**
      * Create a family.
      */
-    public function store(SaveFamilyRequest $request): RedirectResponse
+    public function store(SaveFamilyRequest $request, SaveFamily $save): RedirectResponse
     {
         $members = $request->members();
 
-        $family = DB::transaction(function () use ($request, $members): Family {
-            $family = Family::query()->create($request->familyData());
-            $people = Member::query()->findMany(array_column($members, 'member_id'))->keyBy('id');
-
-            foreach ($members as $row) {
-                $family->addMember($people[$row['member_id']], $row['family_role']);
-            }
-
-            return $family;
-        });
+        $family = $save->handle($request->familyData(), $members);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $members === []
             ? __(':name created. Now add its members.', ['name' => $family->name])
@@ -146,9 +137,9 @@ class FamilyController extends Controller
     /**
      * Update a family's details.
      */
-    public function update(SaveFamilyRequest $request, Family $family): RedirectResponse
+    public function update(SaveFamilyRequest $request, Family $family, SaveFamily $save): RedirectResponse
     {
-        $family->update($request->familyData());
+        $save->handle($request->familyData(), family: $family);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Family details saved.')]);
 
@@ -158,14 +149,11 @@ class FamilyController extends Controller
     /**
      * Delete a family. Its members stay in the register without a family.
      */
-    public function destroy(Family $family): RedirectResponse
+    public function destroy(Family $family, SaveFamily $save): RedirectResponse
     {
         Gate::authorize('delete', $family);
 
-        DB::transaction(function () use ($family): void {
-            $family->members()->each(fn (Member $member) => $member->update(['family_id' => null, 'family_role' => null]));
-            $family->delete();
-        });
+        $save->delete($family);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was deleted.', ['name' => $family->name])]);
 

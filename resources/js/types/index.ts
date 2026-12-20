@@ -6,3 +6,6 @@ export * from './table';
 export * from './ui';
 export * from './people';
 export * from './sacraments';
+export * from './marriages';
+export * from './events';
+export * from './societies';

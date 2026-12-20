@@ -51,6 +51,42 @@ enum SacramentType: string
     }
 
     /**
+     * Get the title of the certificate the parish issues from the register,
+     * or null when it issues none for this sacrament yet.
+     */
+    public function certificateTitle(): ?string
+    {
+        return match ($this) {
+            self::Baptism => 'Certificate of Baptism',
+            self::FirstHolyCommunion => 'Certificate of First Holy Communion',
+            self::Confirmation => 'Certificate of Confirmation',
+            self::Matrimony => 'Certificate of Marriage',
+            default => null,
+        };
+    }
+
+    /**
+     * Get the sacraments the parish issues a certificate for.
+     *
+     * @return list<self>
+     */
+    public static function withCertificates(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $type): bool => $type->certificateTitle() !== null));
+    }
+
+    /**
+     * Get the sacraments a baptismal certificate notes in its margin, as
+     * the baptismal register records them.
+     *
+     * @return list<self>
+     */
+    public static function baptismalNotations(): array
+    {
+        return [self::Confirmation, self::Matrimony, self::HolyOrders];
+    }
+
+    /**
      * Get the roles the sponsors of this sacrament can hold. Sacraments
      * without sponsors return an empty list.
      *

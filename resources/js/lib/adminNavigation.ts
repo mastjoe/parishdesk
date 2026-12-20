@@ -1,14 +1,19 @@
 import {
+    BookHeart,
     BookMarked,
+    CalendarDays,
     Cake,
     Church,
     Cross,
+    HeartHandshake,
+    HandHeart,
     FileClock,
     History,
     House,
     UsersRound,
     LayoutGrid,
     Palette,
+    ScrollText,
     Landmark,
     ShieldCheck,
     Users,
@@ -16,13 +21,19 @@ import {
 } from '@lucide/vue';
 import { dashboard } from '@/routes/admin';
 import { index as activityIndex } from '@/routes/admin/activity';
+import { index as eventsIndex } from '@/routes/admin/events';
+import { index as intentionsIndex } from '@/routes/admin/intentions';
+import { index as massesIndex } from '@/routes/admin/masses';
+import { index as certificateRequestsIndex } from '@/routes/admin/certificate-requests';
 import { index as changeRequestsIndex } from '@/routes/admin/change-requests';
 import { index as clergyIndex } from '@/routes/admin/clergy';
 import { index as communitiesIndex } from '@/routes/admin/communities';
 import { index as familiesIndex } from '@/routes/admin/families';
+import { index as marriagesIndex } from '@/routes/admin/marriages';
 import { celebrations, index as membersIndex } from '@/routes/admin/members';
 import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as sacramentsIndex } from '@/routes/admin/sacraments';
+import { index as societiesIndex } from '@/routes/admin/societies';
 import { edit as appearanceEdit } from '@/routes/admin/settings/appearance';
 import { edit as financeEdit } from '@/routes/admin/settings/finance';
 import { edit as parishEdit } from '@/routes/admin/settings/parish';
@@ -87,6 +98,55 @@ export const adminNavigation: NavGroup[] = [
                 href: sacramentsIndex(),
                 icon: BookMarked,
                 permissions: ['sacraments.view'],
+            },
+            {
+                title: 'Marriages & banns',
+                href: marriagesIndex(),
+                icon: HeartHandshake,
+                permissions: ['marriages.view'],
+            },
+            {
+                title: 'Certificate requests',
+                href: certificateRequestsIndex(),
+                icon: ScrollText,
+                permissions: ['sacraments.certificate-requests.manage'],
+            },
+        ],
+    },
+    {
+        title: 'Parish life',
+        items: [
+            {
+                title: 'Societies',
+                href: societiesIndex(),
+                icon: HandHeart,
+                permissions: [
+                    'societies.view',
+                    'societies.create',
+                    'societies.update',
+                    'societies.delete',
+                ],
+            },
+            {
+                title: 'Events',
+                href: eventsIndex(),
+                icon: CalendarDays,
+                permissions: ['events.view', 'events.manage'],
+            },
+            {
+                title: 'Mass times',
+                href: massesIndex(),
+                icon: Church,
+                permissions: ['masses.schedule.manage'],
+            },
+            {
+                title: 'Mass intentions',
+                href: intentionsIndex(),
+                icon: BookHeart,
+                permissions: [
+                    'masses.intentions.view',
+                    'masses.intentions.manage',
+                ],
             },
         ],
     },
