@@ -39,6 +39,7 @@ yarn-error.log
 /.kiro
 /.pi
 /.mcp.json
+/.ai/mcp/mcp.json
 /AGENTS.md
 /CLAUDE.md
 /boost.json
