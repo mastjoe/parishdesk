@@ -241,10 +241,7 @@ const submit = () => {
                             :message="form.errors[`${side.key}_member_id`]"
                         />
                     </div>
-                    <div
-                        v-if="!coupleLocked"
-                        class="grid gap-4 sm:grid-cols-2"
-                    >
+                    <div v-if="!coupleLocked" class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
                             <Label :for="`marriage-${side.key}-name`"
                                 >Full name</Label
