@@ -12,6 +12,7 @@ import {
     House,
     UsersRound,
     LayoutGrid,
+    Megaphone,
     Palette,
     ScrollText,
     Landmark,
@@ -21,6 +22,7 @@ import {
 } from '@lucide/vue';
 import { dashboard } from '@/routes/admin';
 import { index as activityIndex } from '@/routes/admin/activity';
+import { index as announcementsIndex } from '@/routes/admin/announcements';
 import { index as eventsIndex } from '@/routes/admin/events';
 import { index as intentionsIndex } from '@/routes/admin/intentions';
 import { index as massesIndex } from '@/routes/admin/masses';
@@ -126,6 +128,12 @@ export const adminNavigation: NavGroup[] = [
                     'societies.update',
                     'societies.delete',
                 ],
+            },
+            {
+                title: 'Announcements',
+                href: announcementsIndex(),
+                icon: Megaphone,
+                permissions: ['announcements.view', 'announcements.manage'],
             },
             {
                 title: 'Events',

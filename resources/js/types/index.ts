@@ -9,3 +9,4 @@ export * from './sacraments';
 export * from './marriages';
 export * from './events';
 export * from './societies';
+export * from './announcements';
