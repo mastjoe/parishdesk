@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BannsLetter;
+use App\Models\Announcement;
 use App\Models\BannsObjection;
 use App\Models\CertificateRequest;
 use App\Models\ClergyAssignment;
@@ -46,6 +47,8 @@ test('every admin route requires its own permission', function () {
         'objection' => BannsObjection::factory()->for($marriage, 'application')->create()->id,
         'letter' => BannsLetter::Confirmation->value,
         'certificateRequest' => CertificateRequest::factory()->create()->id,
+        'announcement' => Announcement::factory()->create()->id,
+        'attachment' => fake()->uuid(),
         'event' => Event::factory()->create()->id,
         'mass' => MassSchedule::factory()->create()->id,
         'intention' => MassIntention::factory()->create()->id,

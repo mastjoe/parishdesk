@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Portal\AnnouncementController;
 use App\Http\Controllers\Portal\CertificateRequestController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\EventController;
@@ -33,6 +34,10 @@ Route::middleware(['auth', 'verified'])
             Route::delete('profile/changes', [ProfileController::class, 'destroy'])->name('profile.changes.destroy');
 
             Route::get('family', FamilyController::class)->name('family.show');
+
+            Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+            Route::get('announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+            Route::get('announcements/{announcement}/attachments/{attachment}', [AnnouncementController::class, 'attachment'])->whereUuid('attachment')->name('announcements.attachments.show');
 
             Route::get('events', EventController::class)->name('events.index');
 

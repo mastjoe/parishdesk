@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\Access\InvitationController;
 use App\Http\Controllers\Admin\Access\RoleController;
 use App\Http\Controllers\Admin\Access\UserController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\Announcements\AnnouncementAttachmentController;
+use App\Http\Controllers\Admin\Announcements\AnnouncementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\Events\EventController;
 use App\Http\Controllers\Admin\Marriages\BannsLetterController;
@@ -114,6 +116,9 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
             Route::patch('terms/{term}', [LeadershipTermController::class, 'update'])->name('terms.update');
             Route::delete('terms/{term}', [LeadershipTermController::class, 'destroy'])->name('terms.destroy');
         });
+
+        Route::resource('announcements', AnnouncementController::class);
+        Route::get('announcements/{announcement}/attachments/{attachment}', AnnouncementAttachmentController::class)->whereUuid('attachment')->name('announcements.attachments.show');
 
         Route::resource('events', EventController::class)->except('show');
 

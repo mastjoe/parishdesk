@@ -48,6 +48,9 @@ enum Permission: string
     case SocietiesUpdate = 'societies.update';
     case SocietiesDelete = 'societies.delete';
 
+    case AnnouncementsView = 'announcements.view';
+    case AnnouncementsManage = 'announcements.manage';
+
     case EventsView = 'events.view';
     case EventsManage = 'events.manage';
 
@@ -115,6 +118,8 @@ enum Permission: string
             self::SocietiesCreate => 'Create societies',
             self::SocietiesUpdate => 'Manage society members and leaders',
             self::SocietiesDelete => 'Delete societies',
+            self::AnnouncementsView => 'View announcements',
+            self::AnnouncementsManage => 'Write, edit and delete announcements',
             self::EventsView => 'View events',
             self::EventsManage => 'Create, edit and delete events',
             self::MassesScheduleManage => 'Manage Mass times',
@@ -171,6 +176,8 @@ enum Permission: string
             self::SocietiesCreate => 'Add a society, choir, council or committee.',
             self::SocietiesUpdate => 'Change a society, its members, its offices and who holds them.',
             self::SocietiesDelete => 'Remove a society. It stays in the audit trail.',
+            self::AnnouncementsView => 'Browse every announcement, including drafts, and how many members have seen them.',
+            self::AnnouncementsManage => 'Write announcements for members, schedule them, email them, change them and remove them.',
             self::EventsView => 'Browse the parish calendar, including members-only events.',
             self::EventsManage => 'Add events to the calendar, change them, and remove them.',
             self::MassesScheduleManage => 'Set the regular weekly Mass times shown to members.',
